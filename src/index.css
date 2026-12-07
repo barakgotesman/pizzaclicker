@@ -1,0 +1,335 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens: a vintage produce-crate lithograph. One ink colour outlines
+ * everything, label colours are flat and saturated, wood is the ground for controls.
+ */
+@theme {
+  --color-tomato: #d6361f;
+  --color-tomato-deep: #a9240f;
+  --color-label-red: #c42d18;
+  --color-sauce: #5e1307;
+  --color-ink: #2a1008;
+  --color-gold: #f4b41a;
+  --color-gold-deep: #c98a0c;
+  --color-basil: #2a8a43;
+  --color-basil-deep: #1d6b33;
+  --color-paper: #fff1d6;
+  --color-blue: #2f6aa3;
+  --color-crust: #e8a24c;
+  --color-wood: #86491f;
+  --color-wood-dark: #5a2e13;
+  --font-display: 'Ultra', 'Suez One', 'Rockwell', serif;
+  --font-label: 'Barlow Condensed', 'Assistant', 'Arial Narrow', sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-tomato-deep);
+  color: var(--color-ink);
+  font-family: var(--font-label);
+  font-weight: 500;
+  /* Game feel on phones: no text selection, no double-tap zoom, no pull-to-refresh bounce. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+}
+
+/* Hebrew is never letter-spaced: tracking breaks the connected rhythm of the script */
+html[lang='he'] * {
+  letter-spacing: 0 !important;
+}
+
+/* Browser surfaces themed from the palette */
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-ink);
+}
+
+.scroll-crate {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gold) var(--color-wood-dark);
+}
+.scroll-crate::-webkit-scrollbar {
+  width: 10px;
+}
+.scroll-crate::-webkit-scrollbar-track {
+  background: var(--color-wood-dark);
+}
+.scroll-crate::-webkit-scrollbar-thumb {
+  background: var(--color-gold);
+  border: 2px solid var(--color-ink);
+  border-radius: 6px;
+}
+
+/* ---------- Stage: tomato field, turning sunburst, halftone print dots ---------- */
+.stage-bg {
+  background: radial-gradient(circle at 50% 46%, #f0572b 0, var(--color-tomato) 36%, var(--color-tomato-deep) 100%);
+}
+
+/* Hotter stages as lifetime pizzas grow (data-tier is set by PizzaStage) */
+.stage-bg[data-tier='3'],
+.stage-bg[data-tier='4'] {
+  background: radial-gradient(circle at 50% 46%, #ff9a30 0, #e8421a 36%, #8f1c0a 100%);
+}
+.stage-bg[data-tier='5'] {
+  background: radial-gradient(circle at 50% 46%, #ffbe3a 0, #d6361f 32%, #2a0a2e 100%);
+}
+.stage-bg[data-tier='3'] .sunburst,
+.stage-bg[data-tier='4'] .sunburst,
+.stage-bg[data-tier='5'] .sunburst {
+  animation-duration: 50s;
+}
+
+.sunburst {
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 205 90 / 0.2) 0deg 7.5deg, transparent 7.5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 8%, transparent 62%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 8%, transparent 62%);
+  animation: spin 120s linear infinite;
+}
+
+.halftone {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(rgb(42 16 8 / 0.22) 1.3px, transparent 1.8px) 0 0 / 9px 9px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 40%, #000 100%);
+  pointer-events: none;
+}
+
+/* ---------- Crate wood panel ---------- */
+.wood {
+  background-color: var(--color-wood);
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 78px, rgb(42 16 8 / 0.55) 78px 80px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 2px, rgb(0 0 0 / 0.05) 2px 9px, rgb(255 255 255 / 0.02) 9px 15px),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.12));
+}
+
+/* ---------- Lettering: fat slab with an ink stroke, like a printed label ---------- */
+.stroked {
+  font-family: var(--font-display);
+  color: var(--color-paper);
+  -webkit-text-stroke: 0.18em var(--color-ink);
+  paint-order: stroke fill;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Labels glued on the crate ---------- */
+.label {
+  position: relative;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px rgb(255 241 214 / 0.35),
+    0 5px 9px rgb(30 8 2 / 0.45);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 160ms;
+}
+.label:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+}
+.label-red {
+  background: var(--color-label-red);
+  color: var(--color-paper);
+}
+.label-gold {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+.label-green {
+  background: var(--color-basil-deep);
+  color: var(--color-paper);
+}
+.label-blue {
+  background: var(--color-blue);
+  color: var(--color-paper);
+}
+.label-locked {
+  background: #a9825a;
+  color: var(--color-wood-dark);
+}
+/* Unaffordable: looks like faded print, still readable */
+.label-faded {
+  filter: saturate(0.55) brightness(0.9);
+}
+
+.plate {
+  /* round illustration plate with sunburst, ink ring */
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 255 255 / 0.28) 0deg 10deg, transparent 10deg 20deg),
+    var(--color-paper);
+  border: 2px solid var(--color-ink);
+  border-radius: 9999px;
+}
+
+.price-pill {
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  border-radius: 9999px;
+}
+
+/* ---------- Motion ---------- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+/* a hand taps: slides toward the pizza centre for a beat, then returns */
+@keyframes hand-tap {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(3.6cqw);
+  }
+}
+/* fire: the flame sways and stretches, never stops */
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(-3deg);
+  }
+  50% {
+    transform: scale(0.9, 1.14) skewX(4deg);
+  }
+}
+/* a spark rises, drifts sideways and fades */
+@keyframes ember {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--sway), calc(var(--rise) * -1)) scale(0.3);
+    opacity: 0;
+  }
+}
+/* pantry icons drift from below the stage to above it, turning slowly */
+@keyframes float-drift {
+  from {
+    transform: translateY(120%) rotate(0deg);
+  }
+  to {
+    transform: translateY(-1500%) rotate(var(--spin));
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes float-up {
+  0% {
+    transform: translate(-50%, 0) scale(0.6) rotate(-4deg);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(-50%, -14px) scale(1.15) rotate(-4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -86px) scale(1) rotate(-4deg);
+    opacity: 0;
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+@keyframes toast-in {
+  from {
+    transform: translateY(-16px) rotate(-2deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotate(-1deg);
+    opacity: 1;
+  }
+}
+@keyframes fly-across {
+  from {
+    transform: translateX(-120px);
+  }
+  to {
+    transform: translateX(calc(100vw + 120px));
+  }
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(26px) rotate(8deg);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes news-in {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunburst,
+  .bob,
+  .wobble,
+  .orbit,
+  .orbit-tap,
+  .fx * {
+    animation: none !important;
+  }
+}
